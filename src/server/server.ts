@@ -10,7 +10,8 @@ import { runCleanupSafely, CLEANUP_INTERVAL_MS } from './lib/cleanup.js';
 
 function startServer() {
   try {
-    if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET environment variable must be set');
+    // Mindestens 32 Zeichen (z. B. `openssl rand -hex 32`): HS256 ist nur so stark wie sein Schlüssel.
+    if ((process.env.JWT_SECRET ?? '').length < 32) throw new Error('JWT_SECRET must be set and at least 32 characters long');
     initializeDatabase();
     // Abgelaufene abgesagte Hochzeiten löschen: beim Start und danach stündlich
     runCleanupSafely();

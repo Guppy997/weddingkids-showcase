@@ -36,7 +36,7 @@ Symmetrische Verfahren und Hashes werden durch Quantencomputer nur geschwächt, 
 ### Was bewusst noch nicht quantensicher ist
 
 - **Das TLS-Zertifikat** (Let's Encrypt, ECDSA P-256). Es gibt noch keine öffentlich vertrauten Zertifikate mit Post-Quanten-Signaturen. Das Risiko ist ein anderes als beim Schlüsselaustausch: Ein Zertifikat müsste im Moment der Verbindung gefälscht werden. Aufgezeichneter Verkehr lässt sich damit nicht nachträglich entschlüsseln. Sobald Let's Encrypt und die Browser ML-DSA-Zertifikate unterstützen, wird umgestellt.
-- **Web-Push** (VAPID und Nachrichtenverschlüsselung nach RFC 8291, beide auf P-256). Der Standard kennt noch keine quantensichere Variante, und die Push-Dienste der Browser geben das Verfahren vor. Push-Nachrichten enthalten nur kurze Hinweise wie „Neue Anfrage“, keine Daten von Hochzeitspaaren.
+- **Web-Push** (VAPID und Nachrichtenverschlüsselung nach RFC 8291, beide auf P-256). Der Standard kennt noch keine quantensichere Variante, und die Push-Dienste der Browser geben das Verfahren vor. Die Nachrichten sind auf dem Weg Ende-zu-Ende verschlüsselt: Der Push-Dienst des Browsers (Google, Apple, Mozilla) sieht nur Chiffretext. Sie enthalten aber Daten, nämlich den Namen des Paares, Datum und Ort einer Hochzeit, Namen aus dem Team sowie eine Vorschau von News und Abstimmungen mit bis zu 120 Zeichen. Wer diesen Chiffretext heute beim Push-Dienst mitschneidet, könnte ihn mit einem künftigen Quantencomputer lesen. Das ist ein Restrisiko. Es lässt sich ausschließen, indem Push-Nachrichten nur noch allgemeine Hinweise wie „Neue Anfrage“ enthalten und die Details erst in der App erscheinen.
 
 ## Schritt 3: Was umgestellt wurde
 
@@ -56,7 +56,8 @@ Am Code der App musste dafür nichts geändert werden. Den Schlüsselaustausch �
 
 - Alle ausstehenden Sicherheitsupdates eingespielt, automatische Sicherheitsupdates aktiv
 - Ubuntu 26.04 LTS: Sicherheitsupdates bis 2031
-- Wöchentliche Sicherung des gesamten Servers in der Cloud-Konsole, vor dem Upgrade zusätzlich eine manuelle Sicherung
+- Tägliche Sicherung der Datenbank auf dem Server und wöchentliche Sicherung des gesamten Servers in der Cloud-Konsole, vor dem Upgrade zusätzlich eine manuelle Sicherung
+- Der Server startet nur mit einem Schlüssel für die Login-Tokens von mindestens 32 Zeichen
 - `npm audit`: keine bekannten Lücken, Abhängigkeiten im Rahmen ihrer Hauptversion aktualisiert
 
 ## Nachprüfen

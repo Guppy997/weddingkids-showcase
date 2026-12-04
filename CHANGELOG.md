@@ -12,6 +12,8 @@ Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/co
 - TLS 1.0 und 1.1 auch aus der globalen nginx-Konfiguration entfernt, Root-Login per SSH abgeschaltet.
 - Neu: [`docs/quantensicherheit.md`](docs/quantensicherheit.md) mit Bedrohungsmodell, Grenzen (TLS-Zertifikat und Web-Push sind noch nicht quantensicher) und Prüfbefehlen.
 
+- Der Server startet nur noch, wenn `JWT_SECRET` mindestens 32 Zeichen hat.
+
 ### Geändert
 - Abhängigkeiten im Rahmen ihrer Hauptversion aktualisiert. `npm audit` meldet keine Lücken.
 

@@ -112,7 +112,7 @@ flowchart LR
 | Backend | Node.js, Express, TypeScript (tsx) |
 | Datenbank | SQLite (better-sqlite3, WAL-Modus), Migrationen beim Start |
 | Auth | JWT und bcrypt, Rollen Admin und Staff |
-| Betrieb | Ubuntu 26.04 LTS, nginx als Reverse-Proxy (OpenSSL 3.5), systemd, Let's Encrypt, wöchentliche Server-Backups |
+| Betrieb | Ubuntu 26.04 LTS, nginx als Reverse-Proxy (OpenSSL 3.5), systemd, Let's Encrypt, tägliche Datenbank-Backups, wöchentliche Server-Backups |
 | Tests und CI | Vitest: API-Tests gegen einen echten Server-Prozess und Unit-Tests; GitHub Actions mit Node 22 und 24, Renovate |
 
 ## Sicherheit und Datenschutz

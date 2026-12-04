@@ -3,7 +3,7 @@ import { inject } from 'vitest';
 
 // Feste Testdaten, die Setup und Tests gemeinsam nutzen.
 
-export const TEST_SECRET = 'test-secret-only-used-in-tests';
+export const TEST_SECRET = 'test-secret-only-used-in-tests-32chars';
 export const PASSWORD = 'Test-Passwort-123';
 export const HIDDEN_ID = 'hidden-0000-0000-0000-000000000000';
 
