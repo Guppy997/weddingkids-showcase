@@ -1,6 +1,6 @@
 # Quantensichere Verschlüsselung
 
-Stand: Dezember 2026, App-Version 1.19.2
+Stand: Dezember 2026, App-Version 1.20.0
 
 Die App verarbeitet personenbezogene Daten eines Unternehmens: das Team, Hochzeitspaare, Termine und die Zahl der betreuten Kinder. Seit Dezember 2026 ist die Verbindung zwischen App und Server quantensicher verschlüsselt. Dieses Dokument beschreibt, warum, was umgestellt wurde, was bewusst noch nicht quantensicher ist und wie sich das von außen nachprüfen lässt.
 
@@ -32,11 +32,11 @@ Symmetrische Verfahren und Hashes werden durch Quantencomputer nur geschwächt, 
 | Passwörter | bcrypt, Kostenfaktor 12 | quantenfest |
 | Login-Tokens | HMAC-SHA256 (HS256) mit 256-Bit-Schlüssel | quantenfest |
 | Einmal-Tickets für Live-Updates | 192 Bit Zufall, 60 Sekunden gültig | quantenfest |
+| Inhalt von Push-Nachrichten (ab 1.20.0) | AES-256-GCM mit 256-Bit-Geräteschlüssel, zusätzlich zu Web-Push | quantenfest |
 
 ### Was bewusst noch nicht quantensicher ist
 
 - **Das TLS-Zertifikat** (Let's Encrypt, ECDSA P-256). Es gibt noch keine öffentlich vertrauten Zertifikate mit Post-Quanten-Signaturen. Das Risiko ist ein anderes als beim Schlüsselaustausch: Ein Zertifikat müsste im Moment der Verbindung gefälscht werden. Aufgezeichneter Verkehr lässt sich damit nicht nachträglich entschlüsseln. Sobald Let's Encrypt und die Browser ML-DSA-Zertifikate unterstützen, wird umgestellt.
-- **Web-Push** (VAPID und Nachrichtenverschlüsselung nach RFC 8291, beide auf P-256). Der Standard kennt noch keine quantensichere Variante, und die Push-Dienste der Browser geben das Verfahren vor. Push-Nachrichten enthalten nur kurze Hinweise wie „Neue Anfrage“, keine Daten von Hochzeitspaaren.
 
 ## Schritt 3: Was umgestellt wurde
 
@@ -51,6 +51,19 @@ Symmetrische Verfahren und Hashes werden durch Quantencomputer nur geschwächt, 
 **Hybrid** heißt: Der Schlüssel wird gleichzeitig klassisch (X25519) und mit dem standardisierten Post-Quanten-Verfahren ML-KEM-768 (NIST FIPS 203) ausgehandelt und aus beiden zusammengesetzt. Die Verbindung bleibt sicher, solange auch nur eines der beiden Verfahren hält. Das schützt gegen Quantencomputer und zugleich gegen mögliche Schwächen im noch jungen ML-KEM.
 
 Am Code der App musste dafür nichts geändert werden. Den Schlüsselaustausch übernehmen nginx mit OpenSSL 3.5 auf dem Server und der Browser auf dem Handy. Aktuelle Browser bieten X25519MLKEM768 von sich aus an (Chrome und Edge ab 131, Firefox ab 132, Safari ab iOS/macOS 26). Ältere Browser verbinden sich weiter klassisch über X25519.
+
+
+### Web-Push: zweite, quantensichere Verschlüsselungsschicht (ab 1.20.0)
+
+Web-Push verschlüsselt nach RFC 8291 mit P-256. Den Standard geben die Browser und ihre Push-Dienste (Google, Apple, Mozilla) vor, eine quantensichere Variante gibt es noch nicht. Die Push-Nachrichten enthalten aber Daten: Namen von Paaren, Datum und Ort einer Hochzeit, Namen aus dem Team. Deshalb verschlüsselt die App den Inhalt vorher selbst:
+
+1. Meldet ein Gerät Push an, erzeugt der Server einen eigenen **256-Bit-Schlüssel** für dieses Gerät und schickt ihn über HTTPS, also über den quantensicheren Austausch X25519MLKEM768. Das Gerät legt ihn lokal ab (IndexedDB).
+2. Jede Nachricht wird mit **AES-256-GCM** und diesem Schlüssel verschlüsselt, erst danach kommt die normale Web-Push-Verschlüsselung darüber. Beim Push-Dienst liegt nur noch Chiffretext.
+3. Der Service Worker auf dem Handy entschlüsselt und zeigt die Benachrichtigung wie gewohnt an.
+
+Wer die Nachricht mitschneidet und später P-256 bricht, findet darin nur AES-256-Chiffretext. Kann ein Gerät nicht entschlüsseln, zum Beispiel weil es den Schlüssel noch nicht hat, zeigt es den allgemeinen Hinweis „Neue Nachricht – öffne die App“, nie Klartext. Beim nächsten Öffnen der App holt es den Schlüssel nach.
+
+Eingeführt wird das schrittweise über den Schalter `PUSH_PQ` in der Server-Konfiguration: erst einzelne Test-Accounts, dann alle. `PUSH_PQ=off` und ein Neustart stellen den alten Zustand wieder her. Der Code: [`src/server/lib/pushCrypto.ts`](../src/server/lib/pushCrypto.ts) (Server), [`public/push-crypto.js`](../public/push-crypto.js) (Service Worker); die Tests in `tests/unit/pushCrypto.test.ts` entschlüsseln mit genau der Datei, die auch das Handy lädt.
 
 ## Begleitende Maßnahmen
 

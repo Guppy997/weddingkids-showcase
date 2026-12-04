@@ -4,6 +4,17 @@ Alle wichtigen Änderungen an diesem Projekt stehen hier. Das Format folgt [Keep
 
 Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/config/changelog.ts`](src/config/changelog.ts) und erscheinen in der App unter **Profil → Neu in der App**. Ältere Versionen vor 1.11.0 sind nur im privaten Produktiv-Repository dokumentiert.
 
+## [1.20.0] - 2026-12-04
+
+### Sicherheit
+- Quantensichere Push-Benachrichtigungen: Web-Push (RFC 8291) verschlüsselt mit P-256 und ist damit nicht quantensicher. Der Inhalt wird deshalb vorher mit AES-256-GCM und einem 256-Bit-Schlüssel pro Gerät verschlüsselt. Den Schlüssel bekommt das Gerät beim Anmelden über HTTPS, also über X25519MLKEM768. Beim Push-Dienst liegt nur noch Chiffretext.
+- Geräte ohne Schlüssel bekommen einen allgemeinen Hinweis („Neue Nachricht – öffne die App“), nie Klartext, und holen den Schlüssel beim nächsten Öffnen der App nach.
+
+### Hinzugefügt
+- Schalter `PUSH_PQ` (`off` | `all` | Account-IDs) für einen schrittweisen Rollout, standardmäßig `off`.
+- `src/server/lib/pushCrypto.ts`, `public/push-crypto.js` (Entschlüsselung im Service Worker) und 11 Tests, die mit genau dieser Datei entschlüsseln.
+- DB-Migration: Spalte `push_subscriptions.pq_key`.
+
 ## [1.19.2] - 2026-12-04
 
 ### Sicherheit

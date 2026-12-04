@@ -34,22 +34,35 @@ self.addEventListener('message', (event) => {
 });
 
 // ─── Web Push: System-Notification anzeigen ─────────────────────────────────
-self.addEventListener('push', (event) => {
-  let data = { title: 'WeddingKids', body: '', url: '/', tag: undefined };
-  try {
-    if (event.data) data = { ...data, ...event.data.json() };
-  } catch { /* nicht-JSON-Payload ignorieren */ }
+importScripts('/push-crypto.js');
 
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let data = { title: 'WeddingKids', body: '', url: '/', tag: undefined };
+    let raw = {};
+    try { if (event.data) raw = event.data.json(); } catch { /* nicht-JSON-Payload ignorieren */ }
+    if (raw && raw.pq) {
+      // Quantensichere Schicht: mit dem Geräteschlüssel entschlüsseln. Klappt das
+      // nicht, trotzdem eine Benachrichtigung zeigen – iOS beendet sonst das Push-Abo.
+      try {
+        const stored = await self.WK_readPushKey();
+        if (!stored) throw new Error('kein Schlüssel');
+        data = { ...data, ...(await self.WK_decryptPush(raw.pq, stored.key)) };
+      } catch {
+        data = { ...data, body: 'Neue Nachricht – öffne die App.' };
+      }
+    } else {
+      data = { ...data, ...raw };
+    }
+    await self.registration.showNotification(data.title, {
       body: data.body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       tag: data.tag,
       data: { url: data.url },
       requireInteraction: false,
-    })
-  );
+    });
+  })());
 });
 
 // Bei Klick auf die Notification → App öffnen / fokussieren

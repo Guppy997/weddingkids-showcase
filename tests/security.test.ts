@@ -134,6 +134,15 @@ describe('Push-Abo', () => {
     }
   });
 
+  it('gibt bei der Anmeldung einen eigenen 256-Bit-Geräteschlüssel aus', async () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/pq-key-test';
+    const first = await api('POST', '/api/push/subscribe', token('staff'), { endpoint, keys });
+    const second = await api('POST', '/api/push/subscribe', token('staff'), { endpoint, keys });
+    expect(first.status).toBe(201);
+    expect(Buffer.from(first.body.pqKey, 'base64url')).toHaveLength(32);
+    expect(second.body.pqKey).not.toBe(first.body.pqKey);
+  });
+
   it('lehnt Schlüssel ab, die kein Text sind', async () => {
     const res = await api('POST', '/api/push/subscribe', token('staff'), {
       endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: { a: 1 }, auth: 'x' },

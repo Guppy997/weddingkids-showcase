@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { getDb } from '../database.js';
 import { sendPushToUsers, getPublicKey, pushEnabled, isAllowedPushEndpoint } from '../lib/push.js';
+import { newPushKey } from '../lib/pushCrypto.js';
 import { authMiddleware, type AuthRequest } from '../middleware/auth.js';
 
 const router = Router();
@@ -20,17 +21,20 @@ router.post('/api/push/subscribe', authMiddleware, (req: AuthRequest, res: Respo
     if (!isAllowedPushEndpoint(endpoint) || !validKey(keys?.p256dh) || !validKey(keys?.auth)) {
       return res.status(400).json({ error: 'Invalid subscription payload' });
     }
+    // Neuer Geräteschlüssel bei jeder Anmeldung; geht über HTTPS (X25519MLKEM768) ans Gerät
+    const pqKey = newPushKey();
     const userAgent = (req.headers['user-agent'] || '').slice(0, 200);
     getDb().prepare(
-      `INSERT INTO push_subscriptions (user_id, endpoint, keys_p256dh, keys_auth, user_agent)
-       VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO push_subscriptions (user_id, endpoint, keys_p256dh, keys_auth, user_agent, pq_key)
+       VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(endpoint) DO UPDATE SET
          user_id = excluded.user_id,
          keys_p256dh = excluded.keys_p256dh,
          keys_auth = excluded.keys_auth,
-         user_agent = excluded.user_agent`
-    ).run(req.user!.userId, endpoint, keys.p256dh, keys.auth, userAgent);
-    res.status(201).json({ ok: true });
+         user_agent = excluded.user_agent,
+         pq_key = excluded.pq_key`
+    ).run(req.user!.userId, endpoint, keys.p256dh, keys.auth, userAgent, pqKey);
+    res.status(201).json({ ok: true, pqKey });
   } catch (err) {
     console.error('Push subscribe error:', err);
     res.status(500).json({ error: 'Failed to save subscription' });
