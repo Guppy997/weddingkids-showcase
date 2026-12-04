@@ -10,6 +10,8 @@ Ein Quantencomputer, der heutige Verschlüsselung bricht, existiert noch nicht. 
 
 Daten, die in einigen Jahren noch schützenswert sind, müssen deshalb schon heute quantensicher übertragen werden.
 
+Das **Bundesamt für Sicherheit in der Informationstechnik (BSI)** empfiehlt aus genau diesem Grund, frühzeitig auf Post-Quanten-Kryptografie umzustellen, und zwar **hybrid**, also in Kombination mit bewährten klassischen Verfahren (Technische Richtlinie BSI TR-02102). Sobald die Server-Software das unterstützte, wurde die Empfehlung deshalb kurzfristig mit einem eigenen Sicherheits-Update umgesetzt.
+
 ## Was umgestellt wurde
 
 | Bereich | Vorher | Jetzt |

@@ -8,6 +8,7 @@ Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/co
 
 ### Sicherheit
 - Quantensichere Verbindung: Der Server handelt HTTPS jetzt hybrid mit X25519MLKEM768 aus (X25519 plus ML-KEM-768 nach NIST FIPS 203), SSH mit mlkem768x25519. Verkehr, der heute mitgeschnitten wird, lässt sich damit auch mit einem künftigen Quantencomputer nicht entschlüsseln. Möglich durch das Server-Upgrade auf Ubuntu 26.04 LTS mit OpenSSL 3.5. Am App-Code ändert sich dafür nichts.
+- Anlass: Das BSI empfiehlt, wegen „harvest now, decrypt later“ frühzeitig und hybrid auf Post-Quanten-Kryptografie umzustellen (TR-02102). Die Empfehlung wurde mit diesem Update kurzfristig umgesetzt.
 - TLS 1.0 und 1.1 auch aus der globalen nginx-Konfiguration entfernt, Root-Login per SSH abgeschaltet.
 - Neu: [`docs/quantensicherheit.md`](docs/quantensicherheit.md) mit Bedrohungsmodell, Grenzen (TLS-Zertifikat und Web-Push sind noch nicht quantensicher) und Prüfbefehlen.
 
