@@ -66,7 +66,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onShowLegal
         setPushOn(false);
         setSuccess('Benachrichtigungen deaktiviert.');
       } else {
-        await subscribeToPush(token);
+        await subscribeToPush(token, user?.id ?? '');
         setPushOn(true);
         setSuccess('Benachrichtigungen aktiviert!');
       }

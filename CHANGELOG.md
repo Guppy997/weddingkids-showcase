@@ -4,6 +4,11 @@ Alle wichtigen Änderungen an diesem Projekt stehen hier. Das Format folgt [Keep
 
 Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/config/changelog.ts`](src/config/changelog.ts) und erscheinen in der App unter **Profil → Neu in der App**. Ältere Versionen vor 1.11.0 sind nur im privaten Produktiv-Repository dokumentiert.
 
+## [1.21.1] - 2026-12-04
+
+### Behoben
+- Meldet sich auf einem Gerät ein anderer Account an, ohne dass Push vorher ausgeschaltet wurde, wird die Push-Subscription jetzt automatisch auf ihn umgemeldet. Vorher bekam er die Benachrichtigungen des vorherigen Accounts. Der gespeicherte Geräteschlüssel merkt sich dafür die Account-ID.
+
 ## [1.21.0] - 2026-12-04
 
 ### Geändert

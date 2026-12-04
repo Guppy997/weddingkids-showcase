@@ -29,7 +29,7 @@
   </tr>
 </table>
 
-<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.21.0.</sub>
+<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.21.1.</sub>
 
 ## Inhalt
 
@@ -193,7 +193,7 @@ Die CI auf GitHub Actions prüft bei jedem Push und Pull Request Typen, Tests un
 
 ## Releases und Versionen
 
-Dieser Showcase zeigt den Stand von Version **1.21.0**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
+Dieser Showcase zeigt den Stand von Version **1.21.1**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
 
 Alle Änderungen stehen im [`CHANGELOG.md`](CHANGELOG.md). Zu jedem Release gehören:
 

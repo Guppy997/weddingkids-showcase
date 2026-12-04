@@ -46,8 +46,8 @@ export default function App() {
 
   // Quantensichere Push-Schicht: fehlenden Geräteschlüssel einmalig nachholen
   useEffect(() => {
-    if (token) syncPushKey(token).catch(() => { /* Push bleibt dann beim allgemeinen Hinweis */ });
-  }, [token]);
+    if (token && user?.id) syncPushKey(token, user.id).catch(() => { /* Push bleibt dann beim allgemeinen Hinweis */ });
+  }, [token, user?.id]);
   const [activeView, setActiveView] = useState<ViewType>('kanban');
   const [weddings, setWeddings] = useState<Wedding[]>([]);
   const [notes, setNotes] = useState<BoardNote[]>([]);
