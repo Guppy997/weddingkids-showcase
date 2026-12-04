@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { selectableYears, defaultWeddingYear } from '../../lib/weddingDates';
 import { motion } from 'motion/react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -58,8 +59,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [noteText, setNoteText] = useState('');
   const [pollQuestion, setPollQuestion] = useState('');
 
-  // Jahres-Auswahl für die Hochzeits-Liste (Admin-Panel). Standard 2026.
-  const [year, setYear] = useState<2026 | 2027>(2026);
+  // Jahres-Auswahl für die Hochzeits-Liste: laufendes und nächstes Jahr,
+  // vorausgewählt ist das erste mit anstehenden Hochzeiten.
+  const [chosenYear, setYear] = useState<number | null>(null);
+  const year = chosenYear !== null && selectableYears().includes(chosenYear) ? chosenYear : defaultWeddingYear(weddings);
   // Akkordeon: immer höchstens eine Sektion offen. Standard: aktive Hochzeiten.
   // Öffnet man Abgesagt/Abgeschlossen, klappt der Rest zu und die Sektion
   // rutscht nach oben — kein Scrollen an der langen aktiven Liste vorbei.

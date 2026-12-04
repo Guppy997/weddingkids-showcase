@@ -5,7 +5,7 @@ import type { StaffMember, WeddingSection } from './types';
 import { emptyWeddingForm } from './types';
 import { parseBetreuungszeit, buildBetreuungszeit } from './betreuungszeit';
 import { WeddingForm, endDateValid } from './WeddingForm';
-import { isWeddingOver, isMultiDayWedding } from '../../lib/weddingDates';
+import { isWeddingOver, isMultiDayWedding, selectableYears } from '../../lib/weddingDates';
 import { AdminWeddingCard } from './AdminWeddingCard';
 
 interface WeddingsTabProps {
@@ -13,8 +13,8 @@ interface WeddingsTabProps {
   staffProp: StaffMember[];
   focusWeddingId?: string;
   // Ansichts-Zustand liegt im AdminPanel, damit er Tab-Wechsel überdauert
-  year: 2026 | 2027;
-  setYear: (year: 2026 | 2027) => void;
+  year: number;
+  setYear: (year: number) => void;
   openSection: WeddingSection | null;
   toggleSection: (section: WeddingSection) => void;
   expandedWeddingId: string | null;
@@ -190,7 +190,7 @@ export const WeddingsTab: React.FC<WeddingsTabProps> = ({
           w-fit erzwingt content-Breite, sonst ziehen flex/parent-Hooks die Box
           ggf. auf volle Spaltenbreite. */}
       <div className="w-fit inline-flex rounded-xl border border-gray-200 bg-white p-1 items-center mb-4">
-        {([2026, 2027] as const).map(y => (
+        {selectableYears().map(y => (
           <button
             key={y}
             type="button"

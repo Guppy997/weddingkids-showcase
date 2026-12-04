@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.21.0',
+    date: '2026-12-04',
+    title: 'Das richtige Jahr ist schon ausgewählt',
+    items: [
+      'Board, Anfragen und Admin-Bereich starten im ersten Jahr, in dem noch Hochzeiten anstehen. Gerade ist das 2027.',
+      'Zur Auswahl stehen immer das laufende und das nächste Jahr. Ab Januar heißt das 2027 und 2028.',
+    ],
+  },
+  {
     version: '1.20.0',
     date: '2026-12-04',
     title: 'Quantensichere Benachrichtigungen',

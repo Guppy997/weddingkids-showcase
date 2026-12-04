@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Wedding, Staff } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { WeddingCard } from './WeddingCard';
-import { isWeddingOver } from '../lib/weddingDates';
+import { isWeddingOver, selectableYears, defaultWeddingYear } from '../lib/weddingDates';
 
 interface KanbanBoardProps {
   weddings: Wedding[];
@@ -12,13 +12,13 @@ interface KanbanBoardProps {
   currentUser?: Staff | null;
 }
 
-// Jahres-Auswahl für das Board. Standard 2026 — sobald die Saison 2027
-// produktiv ist, kommt 2028 als weitere Option dazu.
-const AVAILABLE_YEARS = [2026, 2027] as const;
-type WeddingYear = typeof AVAILABLE_YEARS[number];
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({ weddings, onWeddingClick, staff = [], currentUser }) => {
-  const [year, setYear] = useState<WeddingYear>(2026);
+  // Laufendes und nächstes Jahr; vorausgewählt ist das erste mit anstehenden
+  // Hochzeiten. Eine eigene Auswahl bleibt bestehen.
+  const years = selectableYears();
+  const [chosenYear, setYear] = useState<number | null>(null);
+  const year = chosenYear !== null && years.includes(chosenYear) ? chosenYear : defaultWeddingYear(weddings);
   const getStatusLabel = (status: string) => (status === 'Anfrage' ? 'Anfragen' : status);
   // Vergangene Hochzeiten (>1 Tag her) verschwinden aus dem Board für alle —
   // auch abgesagte. Admins finden sie im Admin-Panel in den aufklappbaren
@@ -31,7 +31,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ weddings, onWeddingCli
     <div className="flex flex-col h-full pb-24 overflow-y-auto no-scrollbar px-4 gap-4 pt-4">
       {/* Jahres-Wechsel */}
       <div className="inline-flex self-start rounded-xl border border-gray-200 bg-white p-1 items-center">
-        {AVAILABLE_YEARS.map(y => (
+        {years.map(y => (
           <button
             key={y}
             type="button"

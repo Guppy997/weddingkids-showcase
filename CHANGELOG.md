@@ -4,6 +4,11 @@ Alle wichtigen Änderungen an diesem Projekt stehen hier. Das Format folgt [Keep
 
 Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/config/changelog.ts`](src/config/changelog.ts) und erscheinen in der App unter **Profil → Neu in der App**. Ältere Versionen vor 1.11.0 sind nur im privaten Produktiv-Repository dokumentiert.
 
+## [1.21.0] - 2026-12-04
+
+### Geändert
+- Die Jahres-Auswahl in Board, Anfragen und Admin-Bereich ist nicht mehr fest auf 2026 und 2027 eingestellt. Angezeigt werden das laufende und das nächste Jahr, mit dem Jahreswechsel rückt die Auswahl von selbst weiter. Vorausgewählt ist das erste Jahr mit anstehenden, nicht abgesagten Hochzeiten. Neu sind `selectableYears()` und `defaultWeddingYear()` in `src/lib/weddingDates.ts` mit 6 Tests.
+
 ## [1.20.0] - 2026-12-04
 
 ### Sicherheit

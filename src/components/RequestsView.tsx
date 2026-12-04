@@ -5,6 +5,7 @@ import { Wedding, Staff, Availability } from '../types';
 import { WeddingInfoBlock } from './WeddingInfoBlock';
 import { VoteIcon } from './VoteIcon';
 import { WEDDING_STATUS_BADGE } from '../lib/status';
+import { selectableYears } from '../lib/weddingDates';
 
 
 interface RequestsViewProps {
@@ -17,15 +18,15 @@ interface RequestsViewProps {
 // werden gemeinsam in einer durchgehenden Liste angezeigt (chronologisch
 // sortiert) — die Buttons oben sind reine Sprungmarken zum jeweiligen
 // Abschnitt, kein Filter.
-const AVAILABLE_YEARS = [2026, 2027] as const;
-type WeddingYear = typeof AVAILABLE_YEARS[number];
 
 export const RequestsView: React.FC<RequestsViewProps> = ({
   weddings,
   currentUser,
   onUpdateAssignment,
 }) => {
-  const yearRefs = useRef<Partial<Record<WeddingYear, HTMLDivElement | null>>>({});
+  // Laufendes und nächstes Jahr, rückt mit dem Jahreswechsel weiter
+  const years = selectableYears();
+  const yearRefs = useRef<Partial<Record<number, HTMLDivElement | null>>>({});
   // Optionaler Kommentar pro Anfrage, wird zusammen mit der Stimme gesendet
   const [comments, setComments] = useState<Record<string, string>>({});
   const pendingRequests = weddings.filter((w) => {
@@ -37,7 +38,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   const yearsPresent = new Set(pendingRequests.map(w => new Date(w.date).getFullYear()));
-  const scrollToYear = (y: WeddingYear) => {
+  const scrollToYear = (y: number) => {
     yearRefs.current[y]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -52,7 +53,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
       {/* Jahres-Sprungmarken — filtern nicht mehr, sondern scrollen nur zum jeweiligen Abschnitt der durchgehenden Liste */}
       <div className="px-4 pt-4">
         <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 items-center">
-          {AVAILABLE_YEARS.map(y => (
+          {years.map(y => (
             <button
               key={y}
               type="button"
@@ -81,7 +82,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
       ) : (
         <div className="space-y-3 p-4">
           {pendingRequests.map((wedding, idx) => {
-            const weddingYear = new Date(wedding.date).getFullYear() as WeddingYear;
+            const weddingYear = new Date(wedding.date).getFullYear();
             const isFirstOfYear = idx === 0 || new Date(pendingRequests[idx - 1].date).getFullYear() !== weddingYear;
 
             return (
