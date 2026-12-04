@@ -4,6 +4,16 @@ Alle wichtigen Änderungen an diesem Projekt stehen hier. Das Format folgt [Keep
 
 Die Einträge für die Nutzer:innen der App stehen in Alltagssprache in [`src/config/changelog.ts`](src/config/changelog.ts) und erscheinen in der App unter **Profil → Neu in der App**. Ältere Versionen vor 1.11.0 sind nur im privaten Produktiv-Repository dokumentiert.
 
+## [1.19.2] - 2026-12-04
+
+### Sicherheit
+- Quantensichere Verbindung: Der Server handelt HTTPS jetzt hybrid mit X25519MLKEM768 aus (X25519 plus ML-KEM-768 nach NIST FIPS 203), SSH mit mlkem768x25519. Verkehr, der heute mitgeschnitten wird, lässt sich damit auch mit einem künftigen Quantencomputer nicht entschlüsseln. Möglich durch das Server-Upgrade auf Ubuntu 26.04 LTS mit OpenSSL 3.5. Am App-Code ändert sich dafür nichts.
+- TLS 1.0 und 1.1 auch aus der globalen nginx-Konfiguration entfernt, Root-Login per SSH abgeschaltet.
+- Neu: [`docs/quantensicherheit.md`](docs/quantensicherheit.md) mit Bedrohungsmodell, Grenzen (TLS-Zertifikat und Web-Push sind noch nicht quantensicher) und Prüfbefehlen.
+
+### Geändert
+- Abhängigkeiten im Rahmen ihrer Hauptversion aktualisiert. `npm audit` meldet keine Lücken.
+
 ## [1.19.1] - 2026-11-10
 
 ### Sicherheit

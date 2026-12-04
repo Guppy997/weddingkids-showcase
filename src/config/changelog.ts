@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.19.2',
+    date: '2026-12-04',
+    title: 'Quantensichere Verbindung',
+    items: [
+      'Die Verbindung zwischen deinem Handy und der App ist jetzt quantensicher verschlüsselt. Selbst künftige Quantencomputer können mitgeschnittene Daten nicht entschlüsseln.',
+      'Der Server hat ein großes Sicherheits-Update bekommen und wird jede Woche komplett gesichert.',
+      'Für dich ändert sich nichts. Dein Login bleibt bestehen.',
+    ],
+  },
+  {
     version: '1.19.1',
     date: '2026-11-10',
     title: 'Sicherheits-Update',
