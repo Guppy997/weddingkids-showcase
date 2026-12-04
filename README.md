@@ -29,7 +29,7 @@
   </tr>
 </table>
 
-<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.19.1.</sub>
+<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.19.2.</sub>
 
 ## Inhalt
 
@@ -112,13 +112,14 @@ flowchart LR
 | Backend | Node.js, Express, TypeScript (tsx) |
 | Datenbank | SQLite (better-sqlite3, WAL-Modus), Migrationen beim Start |
 | Auth | JWT und bcrypt, Rollen Admin und Staff |
-| Betrieb | nginx als Reverse-Proxy, systemd, Let's Encrypt, tägliche Backups |
+| Betrieb | Ubuntu 26.04 LTS, nginx als Reverse-Proxy (OpenSSL 3.5), systemd, Let's Encrypt, wöchentliche Server-Backups |
 | Tests und CI | Vitest: API-Tests gegen einen echten Server-Prozess und Unit-Tests; GitHub Actions mit Node 22 und 24, Renovate |
 
 ## Sicherheit und Datenschutz
 
 Die App verarbeitet personenbezogene Daten (Team, Hochzeitspaare, Kinderzahlen). Umgesetzt sind unter anderem:
 
+- **Quantensichere Verbindung:** HTTPS handelt den Schlüssel hybrid mit X25519MLKEM768 aus (ML-KEM, NIST FIPS 203), der Wartungszugang per SSH mit mlkem768x25519. Heute mitgeschnittener Verkehr bleibt auch gegen künftige Quantencomputer geschützt. Warum, was genau, wo die Grenzen liegen und wie man es nachprüft: [`docs/quantensicherheit.md`](docs/quantensicherheit.md).
 - **Passwörter** nur als bcrypt-Hash (Kostenfaktor 12).
 - **Account-Prüfung bei jeder Anfrage:** Gelöschte oder nicht freigegebene Accounts verlieren sofort den Zugriff. Die Rolle kommt aus der Datenbank, nicht aus dem Token.
 - **Login-Tokens** laufen nach 30 Tagen ab und verlängern sich bei jeder Nutzung der App. Eine Passwortänderung meldet alle anderen Geräte ab.
@@ -133,7 +134,7 @@ Die App verarbeitet personenbezogene Daten (Team, Hochzeitspaare, Kinderzahlen).
 - **Rate-Limits** für Login und schreibende Anfragen, Längen-Limits für Textfelder.
 - **HTTP-Header** über helmet und nginx: strenge Content-Security-Policy, HSTS, `X-Frame-Options: DENY`.
 - **Betroffenenrechte:** Alle können ihre Daten selbst exportieren und ihr Konto löschen. Nur der letzte Admin muss vorher einen anderen bestimmen.
-- **Server:** Firewall, SSH nur per Schlüssel, fail2ban gegen Brute-Force.
+- **Server:** Ubuntu 26.04 LTS, Firewall, SSH nur per Schlüssel und ohne Root-Login, nur TLS 1.2 und 1.3, fail2ban gegen Brute-Force, automatische Sicherheitsupdates.
 
 Die API-Tests in [`tests/`](tests/) prüfen genau diese Regeln, zum Beispiel „Tokens mit falschem Secret“, „gelöschte Mitarbeitende verlieren sofort den Zugriff“, „Mitarbeitende können nicht für andere abstimmen“, „ein Stream-Ticket gilt nur einmal“ oder „Name einer anderen Person annehmen“. Ein eigener Test spielt Datenbank-Updates auf eine Datenbank im alten Stand ein und prüft, dass nichts verloren geht. Die CI bricht ab, sobald `npm audit` eine bekannte Lücke in den Server-Abhängigkeiten meldet.
 
@@ -191,7 +192,7 @@ Die CI auf GitHub Actions prüft bei jedem Push und Pull Request Typen, Tests un
 
 ## Releases und Versionen
 
-Dieser Showcase zeigt den Stand von Version **1.19.1**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
+Dieser Showcase zeigt den Stand von Version **1.19.2**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
 
 Alle Änderungen stehen im [`CHANGELOG.md`](CHANGELOG.md). Zu jedem Release gehören:
 
