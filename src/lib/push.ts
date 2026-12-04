@@ -64,14 +64,14 @@ function withKeyStore<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => ID
   });
 }
 
-const savePushKey = (endpoint: string, key: string) =>
-  withKeyStore('readwrite', s => s.put({ endpoint, key }, 'current'));
+const savePushKey = (endpoint: string, key: string, userId: string) =>
+  withKeyStore('readwrite', s => s.put({ endpoint, key, userId }, 'current'));
 const readPushKey = () =>
-  withKeyStore<{ endpoint: string; key: string } | undefined>('readonly', s => s.get('current'));
+  withKeyStore<{ endpoint: string; key: string; userId?: string } | undefined>('readonly', s => s.get('current'));
 const deletePushKey = () => withKeyStore('readwrite', s => s.delete('current'));
 
 /** Meldet die Subscription beim Server an und speichert den Geräteschlüssel. */
-async function registerWithServer(sub: PushSubscription, token: string): Promise<void> {
+async function registerWithServer(sub: PushSubscription, token: string, userId: string): Promise<void> {
   const json = sub.toJSON();
   const res = await withTimeout(
     fetch(`${API_URL}/api/push/subscribe`, {
@@ -86,21 +86,23 @@ async function registerWithServer(sub: PushSubscription, token: string): Promise
     throw new Error(`Server-Antwort: ${res.status}. Subscription konnte nicht gespeichert werden.`);
   }
   const { pqKey } = await res.json().catch(() => ({}));
-  if (typeof pqKey === 'string' && json.endpoint) await savePushKey(json.endpoint, pqKey);
+  if (typeof pqKey === 'string' && json.endpoint) await savePushKey(json.endpoint, pqKey, userId);
 }
 
 /**
  * Beim App-Start: Geräte, die Push schon vor dem Update aktiviert hatten,
- * holen sich einmalig ihren Schlüssel. Danach passiert hier nichts mehr.
+ * holen sich einmalig ihren Schlüssel. Meldet sich auf dem Gerät ein anderer
+ * Account an, wird die Subscription auf ihn umgemeldet – sonst bekäme er die
+ * Benachrichtigungen des vorherigen Accounts.
  */
-export async function syncPushKey(token: string): Promise<void> {
+export async function syncPushKey(token: string, userId: string): Promise<void> {
   if (!isPushSupported() || Notification.permission !== 'granted') return;
   const reg = await withTimeout(navigator.serviceWorker.ready, 5000, 'Service Worker');
   const sub = await reg.pushManager.getSubscription();
   if (!sub) return;
   const stored = await readPushKey().catch(() => undefined);
-  if (stored?.endpoint === sub.endpoint) return;
-  await registerWithServer(sub, token);
+  if (stored?.endpoint === sub.endpoint && stored.userId === userId) return;
+  await registerWithServer(sub, token, userId);
 }
 
 export async function isPushSubscribed(): Promise<boolean> {
@@ -129,7 +131,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
  * Wirft eine sprechende Exception wenn etwas nicht klappt — jeder Schritt
  * hat einen Timeout, damit der UI-State nie endlos hängt.
  */
-export async function subscribeToPush(token: string): Promise<void> {
+export async function subscribeToPush(token: string, userId: string): Promise<void> {
   if (!isPushSupported()) throw new Error('Dein Browser unterstützt keine Push-Notifications.');
   if (!VAPID_PUBLIC_KEY) throw new Error('Push ist serverseitig nicht konfiguriert.');
 
@@ -169,7 +171,7 @@ export async function subscribeToPush(token: string): Promise<void> {
   }
 
   // 4. Subscription an unseren Server senden und Geräteschlüssel speichern
-  await registerWithServer(sub, token);
+  await registerWithServer(sub, token, userId);
 }
 
 /** Lokal abbestellen + serverseitig löschen. */

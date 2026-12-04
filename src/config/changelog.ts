@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.21.1',
+    date: '2026-12-04',
+    title: 'Benachrichtigungen beim Account-Wechsel',
+    items: [
+      'Meldet sich auf einem Handy ein anderer Account an, gehen die Benachrichtigungen automatisch an diesen Account.',
+    ],
+  },
+  {
     version: '1.21.0',
     date: '2026-12-04',
     title: 'Das richtige Jahr ist schon ausgewählt',
