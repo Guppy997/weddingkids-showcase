@@ -9,6 +9,7 @@
  */
 import webpush from 'web-push';
 import { getDb } from '../database.js';
+import { buildPushBody } from './pushCrypto.js';
 
 const PUBLIC_KEY  = process.env.VAPID_PUBLIC_KEY  ?? '';
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? '';
@@ -57,6 +58,7 @@ interface DbSub {
   endpoint: string;
   keys_p256dh: string;
   keys_auth: string;
+  pq_key: string | null;
 }
 
 /**
@@ -69,12 +71,11 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
   const db = getDb();
   const placeholders = userIds.map(() => '?').join(',');
   const subs = db.prepare(
-    `SELECT id, user_id, endpoint, keys_p256dh, keys_auth FROM push_subscriptions WHERE user_id IN (${placeholders})`
+    `SELECT id, user_id, endpoint, keys_p256dh, keys_auth, pq_key FROM push_subscriptions WHERE user_id IN (${placeholders})`
   ).all(...userIds) as DbSub[];
 
   if (subs.length === 0) return;
 
-  const data = JSON.stringify(payload);
   const removeSub = db.prepare('DELETE FROM push_subscriptions WHERE id = ?');
 
   await Promise.all(subs.map(async (sub) => {
@@ -89,7 +90,7 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
           endpoint: sub.endpoint,
           keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth },
         },
-        data,
+        buildPushBody(payload, sub.user_id, sub.pq_key),
         { TTL: 60 * 60 * 24 } // 24h zwischenspeichern wenn Empfänger offline
       );
     } catch (e) {

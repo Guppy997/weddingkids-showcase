@@ -150,6 +150,8 @@ export function initializeDatabase(): void {
   try { db.exec(`ALTER TABLE events ADD COLUMN color TEXT`); } catch { /* exists */ }
   // Optionaler Kommentar zur eigenen Abstimmung (z. B. "kann nur mittags").
   try { db.exec(`ALTER TABLE assignments ADD COLUMN comment TEXT`); } catch { /* exists */ }
+  // Geräteschlüssel für die quantensichere Push-Schicht (lib/pushCrypto.ts)
+  try { db.exec(`ALTER TABLE push_subscriptions ADD COLUMN pq_key TEXT`); } catch { /* exists */ }
   // Zeitpunkt der letzten Passwortänderung: ältere Tokens werden danach abgelehnt.
   // Leer für alle bestehenden Accounts, bis sie ihr Passwort ändern.
   try { db.exec(`ALTER TABLE users ADD COLUMN password_changed_at TEXT`); } catch { /* exists */ }

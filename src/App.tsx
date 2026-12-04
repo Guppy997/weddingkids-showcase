@@ -16,6 +16,7 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { Wedding, Availability, ProjectStatus, BoardNote, AdminEvent, Poll, PollChoice } from './types';
 import { Heart, LogOut } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
+import { syncPushKey } from './lib/push';
 import {
   apiGetWeddings, apiCreateWedding, apiUpdateWedding, apiDeleteWedding,
   apiGetNotes, apiCreateNote, apiDeleteNote,
@@ -42,6 +43,11 @@ function saveLastSeen(ls: LastSeen) {
 
 export default function App() {
   const { user, token, logout, isLoading } = useAuth();
+
+  // Quantensichere Push-Schicht: fehlenden Geräteschlüssel einmalig nachholen
+  useEffect(() => {
+    if (token) syncPushKey(token).catch(() => { /* Push bleibt dann beim allgemeinen Hinweis */ });
+  }, [token]);
   const [activeView, setActiveView] = useState<ViewType>('kanban');
   const [weddings, setWeddings] = useState<Wedding[]>([]);
   const [notes, setNotes] = useState<BoardNote[]>([]);

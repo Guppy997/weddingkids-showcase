@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.20.0',
+    date: '2026-12-04',
+    title: 'Quantensichere Benachrichtigungen',
+    items: [
+      'Push-Benachrichtigungen werden jetzt zusätzlich quantensicher verschlüsselt. Nur dein Handy kann sie lesen.',
+      'Falls eine Benachrichtigung nur „Neue Nachricht – öffne die App“ zeigt: einmal die App öffnen, danach kommen wieder alle Details.',
+    ],
+  },
+  {
     version: '1.19.2',
     date: '2026-12-04',
     title: 'Quantensichere Verbindung',

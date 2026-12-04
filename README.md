@@ -7,7 +7,7 @@
 ![Node 22.12+](https://img.shields.io/badge/Node-22.12%2B-008080)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-008080)
 ![PWA](https://img.shields.io/badge/PWA-installierbar-008080)
-![121 Tests](https://img.shields.io/badge/Tests-121-008080)
+![132 Tests](https://img.shields.io/badge/Tests-132-008080)
 [![Marke: WeddingKids](https://img.shields.io/badge/Name%20und%20Logo-gesch%C3%BCtzt-b91c1c)](TRADEMARKS.md)
 
 > [!IMPORTANT]
@@ -29,7 +29,7 @@
   </tr>
 </table>
 
-<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.19.2.</sub>
+<sub>Screenshots mit Demo-Daten (siehe <a href="#demo-daten">Demo-Daten</a>), alle Namen und Orte sind erfunden. Aktuelle Version: 1.20.0.</sub>
 
 ## Inhalt
 
@@ -120,6 +120,7 @@ flowchart LR
 Die App verarbeitet personenbezogene Daten (Team, Hochzeitspaare, Kinderzahlen). Umgesetzt sind unter anderem:
 
 - **Quantensichere Verbindung:** HTTPS handelt den Schlüssel hybrid mit X25519MLKEM768 aus (ML-KEM, NIST FIPS 203), der Wartungszugang per SSH mit mlkem768x25519. Heute mitgeschnittener Verkehr bleibt auch gegen künftige Quantencomputer geschützt. Warum, was genau, wo die Grenzen liegen und wie man es nachprüft: [`docs/quantensicherheit.md`](docs/quantensicherheit.md).
+- **Push-Nachrichten** zusätzlich mit AES-256-GCM und einem eigenen Schlüssel pro Gerät verschlüsselt, den das Gerät über die quantensichere Verbindung bekommt. Der Push-Dienst von Google, Apple oder Mozilla sieht nur Chiffretext, auch ein künftiger Quantencomputer liest nichts mit.
 - **Passwörter** nur als bcrypt-Hash (Kostenfaktor 12).
 - **Account-Prüfung bei jeder Anfrage:** Gelöschte oder nicht freigegebene Accounts verlieren sofort den Zugriff. Die Rolle kommt aus der Datenbank, nicht aus dem Token.
 - **Login-Tokens** laufen nach 30 Tagen ab und verlängern sich bei jeder Nutzung der App. Eine Passwortänderung meldet alle anderen Geräte ab.
@@ -173,9 +174,9 @@ Andere Adressen oder Chrome-Pfad über `APP_URL`, `API_URL` bzw. `CHROME_PATH`. 
 npm test
 ```
 
-121 Tests mit Vitest in elf Dateien:
+132 Tests mit Vitest in zwölf Dateien:
 - **API-Tests** gegen einen echten Server-Prozess mit eigener Test-Datenbank: Login, Token-Prüfung und -Ablauf, Passwortänderung, gelöschte und nicht freigegebene Accounts, Rechte von Admins und Mitarbeitenden, mehrtägige Hochzeiten, geschützte und versteckte Accounts, Aktivitätsprotokoll, eindeutige Anzeigenamen, Konten löschen, Profilbilder, Fehlerantworten, Live-Stream per Einmal-Ticket, Push-Abos.
-- **Unit-Tests** für Betreuungszeiten, das Kalender-Raster mit mehrtägigen Zeiträumen, Datum und Zeitraum einer Hochzeit, Stream-Tickets, die Push-Benachrichtigungen nach Änderungen an einer Hochzeit, das automatische Löschen abgesagter Hochzeiten und die Datenbank-Migration aus dem Stand 1.19.0.
+- **Unit-Tests** für die quantensichere Push-Schicht (entschlüsselt mit genau der Datei des Service Workers), Betreuungszeiten, das Kalender-Raster mit mehrtägigen Zeiträumen, Datum und Zeitraum einer Hochzeit, Stream-Tickets, die Push-Benachrichtigungen nach Änderungen an einer Hochzeit, das automatische Löschen abgesagter Hochzeiten und die Datenbank-Migration aus dem Stand 1.19.0.
 
 Die CI auf GitHub Actions prüft bei jedem Push und Pull Request Typen, Tests und Build mit Node 22 und 24.
 
@@ -192,7 +193,7 @@ Die CI auf GitHub Actions prüft bei jedem Push und Pull Request Typen, Tests un
 
 ## Releases und Versionen
 
-Dieser Showcase zeigt den Stand von Version **1.19.2**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
+Dieser Showcase zeigt den Stand von Version **1.20.0**, gleichauf mit dem Produktivcode. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/): neue Funktion = Minor (1.**19**.0), Fehlerbehebung = Patch (1.18.**1**).
 
 Alle Änderungen stehen im [`CHANGELOG.md`](CHANGELOG.md). Zu jedem Release gehören:
 

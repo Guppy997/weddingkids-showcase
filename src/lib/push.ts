@@ -46,6 +46,63 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   ]);
 }
 
+// ─── Geräteschlüssel für die quantensichere Push-Schicht ─────────────────────
+// Liegt in IndexedDB, damit der Service Worker (public/push-crypto.js) ihn lesen kann.
+const KEY_DB = 'weddingkids-push';
+const KEY_STORE = 'keys';
+
+function withKeyStore<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open(KEY_DB, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(KEY_STORE);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const req = fn(open.result.transaction(KEY_STORE, mode).objectStore(KEY_STORE));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    };
+  });
+}
+
+const savePushKey = (endpoint: string, key: string) =>
+  withKeyStore('readwrite', s => s.put({ endpoint, key }, 'current'));
+const readPushKey = () =>
+  withKeyStore<{ endpoint: string; key: string } | undefined>('readonly', s => s.get('current'));
+const deletePushKey = () => withKeyStore('readwrite', s => s.delete('current'));
+
+/** Meldet die Subscription beim Server an und speichert den Geräteschlüssel. */
+async function registerWithServer(sub: PushSubscription, token: string): Promise<void> {
+  const json = sub.toJSON();
+  const res = await withTimeout(
+    fetch(`${API_URL}/api/push/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
+    }),
+    15000,
+    'Server-Anmeldung'
+  );
+  if (!res.ok) {
+    throw new Error(`Server-Antwort: ${res.status}. Subscription konnte nicht gespeichert werden.`);
+  }
+  const { pqKey } = await res.json().catch(() => ({}));
+  if (typeof pqKey === 'string' && json.endpoint) await savePushKey(json.endpoint, pqKey);
+}
+
+/**
+ * Beim App-Start: Geräte, die Push schon vor dem Update aktiviert hatten,
+ * holen sich einmalig ihren Schlüssel. Danach passiert hier nichts mehr.
+ */
+export async function syncPushKey(token: string): Promise<void> {
+  if (!isPushSupported() || Notification.permission !== 'granted') return;
+  const reg = await withTimeout(navigator.serviceWorker.ready, 5000, 'Service Worker');
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) return;
+  const stored = await readPushKey().catch(() => undefined);
+  if (stored?.endpoint === sub.endpoint) return;
+  await registerWithServer(sub, token);
+}
+
 export async function isPushSubscribed(): Promise<boolean> {
   if (!isPushSupported()) return false;
   try {
@@ -111,20 +168,8 @@ export async function subscribeToPush(token: string): Promise<void> {
     );
   }
 
-  // 4. Subscription an unseren Server senden (max 15s)
-  const json = sub.toJSON();
-  const res = await withTimeout(
-    fetch(`${API_URL}/api/push/subscribe`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
-    }),
-    15000,
-    'Server-Anmeldung'
-  );
-  if (!res.ok) {
-    throw new Error(`Server-Antwort: ${res.status}. Subscription konnte nicht gespeichert werden.`);
-  }
+  // 4. Subscription an unseren Server senden und Geräteschlüssel speichern
+  await registerWithServer(sub, token);
 }
 
 /** Lokal abbestellen + serverseitig löschen. */
@@ -136,6 +181,7 @@ export async function unsubscribeFromPush(token: string): Promise<void> {
     if (!sub) return;
     const endpoint = sub.endpoint;
     await sub.unsubscribe();
+    await deletePushKey().catch(() => { /* nicht kritisch */ });
     await fetch(`${API_URL}/api/push/unsubscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
