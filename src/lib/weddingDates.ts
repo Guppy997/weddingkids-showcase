@@ -21,6 +21,30 @@ export function isWeddingOver(wedding: Pick<Wedding, 'date' | 'endDate'>, now: n
 }
 
 /**
+ * Wählbare Jahre für Board, Anfragen und Admin: das laufende und das nächste.
+ * Mit dem Jahreswechsel rückt die Auswahl von selbst weiter (2026/2027 → 2027/2028).
+ */
+export function selectableYears(now: Date = new Date()): number[] {
+  const y = now.getFullYear();
+  return [y, y + 1];
+}
+
+/**
+ * Vorausgewähltes Jahr: das erste wählbare Jahr, in dem noch Hochzeiten
+ * anstehen (nicht vorbei, nicht abgesagt). Gibt es keine, das laufende Jahr.
+ */
+export function defaultWeddingYear(
+  weddings: Pick<Wedding, 'date' | 'endDate' | 'status'>[],
+  now: Date = new Date(),
+): number {
+  const years = selectableYears(now);
+  const upcoming = (y: number) => weddings.some(
+    w => new Date(w.date).getFullYear() === y && w.status !== 'Abgesagt' && !isWeddingOver(w, now.getTime()),
+  );
+  return years.find(upcoming) ?? years[0];
+}
+
+/**
  * Datum bzw. Zeitraum für die Anzeige, z. B. "Fr., 10.04.2026" oder
  * "Fr., 10.04.2026 – So., 12.04.2026" (Format über `opts`).
  */
